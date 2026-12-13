@@ -1,0 +1,16 @@
+node_modules/
+dist/
+data/
+.env
+cypress/screenshots/
+cypress/videos/
+
+
+.qa/
+demo-data/
+Qamqor_before_13dec.zip
+
+runtime/
+*.zip
+*.sqlite*
+

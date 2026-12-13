@@ -1,0 +1,34 @@
+{
+  "name": "qamqor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/main.ts",
+    "demo": "node server/main.ts --demo",
+    "build": "prisma generate && vite build",
+    "test": "node --test tests/core.test.ts tests/worker.test.ts tests/balazhan.test.ts tests/redesign.test.ts tests/locale.test.ts",
+    "jest": "jest --runInBand",
+    "e2e": "cypress run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "nodemailer": "^7.0.11", "express": "5.1.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.30.1",
+    "zustand": "5.0.8",
+    "redis": "5.8.3"
+  },
+  "devDependencies": {
+    "prisma": "6.19.0",
+    "vite": "6.4.1",
+    "typescript": "5.9.3",
+    "@types/node": "24.10.0",
+    "@types/react": "18.3.26",
+    "@types/react-dom": "18.3.7",
+    "jest": "29.7.0",
+    "cypress": "14.5.4"
+  }
+}

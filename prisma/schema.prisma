@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+model Member {
+  id String @id
+  name String
+  email String @unique
+  password String
+  mailJobs MailJob[]
+  mailPreference MailPreference?
+  mailReceipts MailReceipt[]
+  sessions Session[]
+  invites Invite[]
+  helpers Family[] @relation("Owner")
+  owners Family[] @relation("Helper")
+  plans Plan[]
+  events Event[]
+  @@map("members")
+}
+model Session {
+  id String @id
+  member String
+  account Member @relation(fields:[member], references:[id], onDelete:NoAction, onUpdate:NoAction)
+  expires String
+  @@map("sessions")
+}
+model Invite {
+  code String @id
+  owner String
+  account Member @relation(fields:[owner],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  expires String
+  @@map("invites")
+}
+model Family {
+  owner String
+  helper String
+  ownerAccount Member @relation("Owner",fields:[owner],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  helperAccount Member @relation("Helper",fields:[helper],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  @@id([owner,helper])
+  @@map("family")
+}
+model Plan {
+  id String @id
+  owner String
+  account Member @relation(fields:[owner],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  title String
+  kind String
+  note String
+  start_day String
+  end_day String?
+  clock String
+  days String
+  grace Int
+  events Event[]
+  @@map("plans")
+}
+model Event {
+  id String @id
+  plan String
+  schedule Plan @relation(fields:[plan],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  owner String
+  account Member @relation(fields:[owner],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  day String
+  due String
+  deadline String
+  done String?
+  result String @default("")
+  mailJobs MailJob[]
+  receipts MailReceipt[]
+  reading Reading?
+  alert Alert?
+  @@unique([plan,day])
+  @@index([owner,day],map:"events_owner_day")
+  @@map("events")
+}
+model Alert {
+  event String @id
+  occurrence Event @relation(fields:[event],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  created String
+  @@map("alerts")
+}
+model Setting {
+  name String @id
+  value String
+  @@map("settings")
+}
+
+model MailPreference {
+  member String @id
+  account Member @relation(fields:[member],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  since String
+  @@map("mail_preferences")
+}
+model MailReceipt {
+  member String
+  event String
+  sent String
+  mode String
+  account Member @relation(fields:[member],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  occurrence Event @relation(fields:[event],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  @@id([member,event])
+  @@map("mail_receipts")
+}
+model MailJob {
+  member String
+  event String
+  state String
+  attempts Int
+  next_at String
+  account Member @relation(fields:[member],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  occurrence Event @relation(fields:[event],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  @@id([member,event])
+  @@map("mail_jobs")
+}
+
+model Reading {
+  event String @id
+  occurrence Event @relation(fields:[event],references:[id],onDelete:Cascade,onUpdate:NoAction)
+  metric String
+  reading Float
+  second_value Float?
+  unit String
+  measured_at String
+  @@map("readings")
+}

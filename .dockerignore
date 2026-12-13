@@ -1,0 +1,10 @@
+data
+node_modules
+dist
+.git
+.env
+
+
+.qa
+demo-data
+*.zip

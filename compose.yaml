@@ -1,0 +1,40 @@
+services:
+  app:
+    build: .
+    command: ["node", "server/main.ts", "--demo"]
+    ports: ["127.0.0.1:${QAMQOR_HOST_PORT:-4173}:4173"]
+    environment:
+      DATABASE_URL: postgresql://qamqor:localdemo@db:5432/qamqor
+      REDIS_URL: redis://cache:6379
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173/api/v1/me').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: qamqor
+      POSTGRES_USER: qamqor
+      POSTGRES_PASSWORD: localdemo
+    volumes: ["calendar:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qamqor"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  cache:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  calendar:
+
